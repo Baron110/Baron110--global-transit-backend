@@ -108,7 +108,7 @@ async function sendTrackingEmail(shipment, trackingUrl) {
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
                 <td>
-                  <div style="font-size:22px;font-weight:900;color:#ffffff;letter-spacing:-0.04em;line-height:1;">GLOBAL<span style="color:#c81e2c;">-TRACK</span></div>
+                  <div style="font-size:22px;font-weight:900;color:#ffffff;letter-spacing:-0.04em;line-height:1;">GLOBAL<span style="color:#c81e2c;"> TRANSIT</span></div>
                   <div style="height:2px;background:#c81e2c;width:80px;margin-top:5px;border-radius:1px;"></div>
                   <div style="font-size:9px;font-weight:700;letter-spacing:0.18em;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:4px;">Global Logistics</div>
                 </td>
@@ -183,7 +183,7 @@ async function sendTrackingEmail(shipment, trackingUrl) {
           <td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:20px 36px;">
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
-                <td><div style="font-size:13px;font-weight:900;color:#111827;letter-spacing:-0.03em;">GLOBAL<span style="color:#c81e2c;">-TRACK</span></div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Reliable. Clear. Fast.</div></td>
+                <td><div style="font-size:13px;font-weight:900;color:#111827;letter-spacing:-0.03em;">GLOBAL<span style="color:#c81e2c;"> TRANSIT</span></div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Reliable. Clear. Fast.</div></td>
                 <td align="right"><div style="font-size:11px;color:#9ca3af;">© 2026 GLOBAL TRANSIT Logistics</div></td>
               </tr>
             </table>
@@ -224,7 +224,7 @@ async function sendStatusUpdateEmail(shipment, trackingUrl) {
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
                 <td>
-                  <div style="font-size:22px;font-weight:900;color:#ffffff;letter-spacing:-0.04em;line-height:1;">GLOBAL<span style="color:#c81e2c;">-TRACK</span></div>
+                  <div style="font-size:22px;font-weight:900;color:#ffffff;letter-spacing:-0.04em;line-height:1;">GLOBAL<span style="color:#c81e2c;"> TRANSIT</span></div>
                   <div style="height:2px;background:#c81e2c;width:80px;margin-top:5px;border-radius:1px;"></div>
                   <div style="font-size:9px;font-weight:700;letter-spacing:0.18em;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:4px;">Global Logistics</div>
                 </td>
@@ -278,7 +278,7 @@ async function sendStatusUpdateEmail(shipment, trackingUrl) {
           <td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:20px 36px;">
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
-                <td><div style="font-size:13px;font-weight:900;color:#111827;letter-spacing:-0.03em;">GLOBAL<span style="color:#c81e2c;">-TRACK</span></div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Reliable. Clear. Fast.</div></td>
+                <td><div style="font-size:13px;font-weight:900;color:#111827;letter-spacing:-0.03em;">GLOBAL<span style="color:#c81e2c;"> TRANSIT</span></div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Reliable. Clear. Fast.</div></td>
                 <td align="right"><div style="font-size:11px;color:#9ca3af;">© 2026 GLOBAL TRANSIT Logistics</div></td>
               </tr>
             </table>
@@ -426,7 +426,8 @@ const chatSchema = new mongoose.Schema({
   userEmail:  { type: String, default: '' },
   messages:   [{
     role:      { type: String, enum: ['user','admin'], required: true },
-    text:      { type: String, required: true },
+    text:      { type: String, default: '' },
+    image:     { type: String, default: null },
     timestamp: { type: Date, default: Date.now }
   }],
   unread:     { type: Number, default: 0 },
@@ -451,12 +452,12 @@ app.post('/api/chat/session', async (req, res) => {
 // PUBLIC: Send message (user)
 app.post('/api/chat/message', async (req, res) => {
   try {
-    const { sessionId, text, userName, userEmail } = req.body;
-    if (!sessionId || !text) return res.status(400).json({ error: 'Missing fields' });
+    const { sessionId, text, image, userName, userEmail } = req.body;
+    if (!sessionId || (!text && !image)) return res.status(400).json({ error: 'Missing fields' });
     const chat = await Chat.findOneAndUpdate(
       { sessionId },
       {
-        $push: { messages: { role: 'user', text, timestamp: new Date() } },
+        $push: { messages: { role: 'user', text: text||'', image: image||null, timestamp: new Date() } },
         $inc:  { unread: 1 },
         $set:  { updatedAt: new Date(), userName: userName||'Guest', userEmail: userEmail||'' }
       },
@@ -486,12 +487,12 @@ app.get('/api/chat/sessions', authRequired, async (req, res) => {
 // ADMIN: Reply to a chat
 app.post('/api/chat/reply', authRequired, async (req, res) => {
   try {
-    const { sessionId, text } = req.body;
-    if (!sessionId || !text) return res.status(400).json({ error: 'Missing fields' });
+    const { sessionId, text, image } = req.body;
+    if (!sessionId || (!text && !image)) return res.status(400).json({ error: 'Missing fields' });
     const chat = await Chat.findOneAndUpdate(
       { sessionId },
       {
-        $push: { messages: { role: 'admin', text, timestamp: new Date() } },
+        $push: { messages: { role: 'admin', text: text||'', image: image||null, timestamp: new Date() } },
         $set:  { updatedAt: new Date() }
       },
       { new: true }
