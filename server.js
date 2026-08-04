@@ -92,7 +92,7 @@ async function sendTrackingEmail(shipment, trackingUrl) {
   const msg = statusMessages[shipment.status] || statusMessages['Pending'];
 
   try {
-    await resend.emails.send({
+    const result = await resend.emails.send({
       from: `GLOBAL TRANSIT Logistics <${fromEmail}>`,
       to: recipientEmail,
       subject: `${msg.subject} — GLOBAL TRANSIT`,
@@ -195,7 +195,11 @@ async function sendTrackingEmail(shipment, trackingUrl) {
 </body>
 </html>`
     });
-    console.log(`✅ Email sent to ${recipientEmail}`);
+    if (result.error) {
+      console.error('❌ Email error (Resend rejected it):', result.error.message || JSON.stringify(result.error));
+    } else {
+      console.log(`✅ Email sent to ${recipientEmail} (id: ${result.data?.id})`);
+    }
   } catch (err) {
     console.error('❌ Email error:', err?.message);
   }
@@ -208,7 +212,7 @@ async function sendStatusUpdateEmail(shipment, trackingUrl) {
   const fromEmail = process.env.FROM_EMAIL || 'onboarding@resend.dev';
   const statusColor = {'Pending':'#d97706','In Transit':'#c81e2c','Out for Delivery':'#0891b2','Delivered':'#16a34a'}[shipment.status] || '#c81e2c';
   try {
-    await resend.emails.send({
+    const result = await resend.emails.send({
       from: `GLOBAL TRANSIT Logistics <${fromEmail}>`,
       to: recipientEmail,
       subject: `Shipment Update: ${shipment.id} is now ${shipment.status} — GLOBAL TRANSIT`,
@@ -290,7 +294,11 @@ async function sendStatusUpdateEmail(shipment, trackingUrl) {
 </body>
 </html>`
     });
-    console.log(`✅ Status update email sent to ${recipientEmail}`);
+    if (result.error) {
+      console.error('❌ Status email error (Resend rejected it):', result.error.message || JSON.stringify(result.error));
+    } else {
+      console.log(`✅ Status update email sent to ${recipientEmail} (id: ${result.data?.id})`);
+    }
   } catch (err) {
     console.error('❌ Status email error:', err?.message);
   }
@@ -361,7 +369,7 @@ app.post('/api/shipments', authRequired, async (req, res) => {
     if (exists) return res.status(409).json({ error: 'Tracking ID already exists' });
     const shipment = await Shipment.create(data);
     const frontendUrl = process.env.FRONTEND_URL || 'https://global-transit.vercel.app';
-    const trackingUrl = `${frontendUrl}/tracking-details.html?t=${shipment.id}`;
+    const trackingUrl = `${frontendUrl}/tracking-details-v3.html?t=${shipment.id}&phone=${encodeURIComponent(shipment.receiver?.tel||'')}`;
     sendTrackingEmail(shipment, trackingUrl);
     res.status(201).json(shipment);
   } catch (err) { res.status(400).json({ error: err.message }); }
@@ -379,7 +387,7 @@ app.patch('/api/shipments/:id', authRequired, async (req, res) => {
     if (!shipment) return res.status(404).json({ error: 'Shipment not found' });
     if (oldShipment && req.body.status && req.body.status !== oldShipment.status) {
       const frontendUrl = process.env.FRONTEND_URL || 'https://global-transit.vercel.app';
-      const trackingUrl = `${frontendUrl}/tracking-details.html?t=${shipment.id}`;
+      const trackingUrl = `${frontendUrl}/tracking-details-v3.html?t=${shipment.id}&phone=${encodeURIComponent(shipment.receiver?.tel||'')}`;
       sendStatusUpdateEmail(shipment, trackingUrl);
     }
     res.json(shipment);
@@ -409,8 +417,9 @@ app.get('/api/stats', authRequired, async (req, res) => {
 });
 
 function genId() {
-  const l = () => String.fromCharCode(65 + Math.floor(Math.random() * 26));
-  return `GT-${Math.floor(1000 + Math.random() * 9000)}-${l()}${l()}`;
+  const chars = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // no 0/O/1/I/L — avoids look-alike confusion
+  const block = (n) => Array.from({length:n}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+  return `GT-${block(4)}-${block(4)}`;
 }
 
 const PORT = process.env.PORT || 3000;
