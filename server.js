@@ -86,16 +86,16 @@ async function sendTrackingEmail(shipment, trackingUrl) {
     'Pending':          { subject: `Your Shipment ${shipment.id} Has Been Registered`, heading: 'Your shipment has been registered! 📋', body: `Hi <strong style="color:#111827;">${shipment.receiver?.name || 'there'}</strong>, your shipment has been registered and is being prepared for dispatch.` },
     'In Transit':       { subject: `Your Shipment ${shipment.id} Is Currently In Transit`, heading: 'Your shipment is on its way! 🚚', body: `Hi <strong style="color:#111827;">${shipment.receiver?.name || 'there'}</strong>, your shipment is currently in transit and being tracked in real-time.` },
     'Out for Delivery': { subject: `Your Shipment ${shipment.id} Is Out for Delivery!`, heading: 'Your shipment is out for delivery! 🏃', body: `Hi <strong style="color:#111827;">${shipment.receiver?.name || 'there'}</strong>, great news — your shipment is out for delivery and should arrive soon!` },
-    'Delivered':        { subject: `Your Shipment ${shipment.id} Has Been Delivered`, heading: 'Your shipment has been delivered! ✅', body: `Hi <strong style="color:#111827;">${shipment.receiver?.name || 'there'}</strong>, your shipment has been successfully delivered. Thank you for using GLOBAL TRANSIT.` },
+    'Delivered':        { subject: `Your Shipment ${shipment.id} Has Been Delivered`, heading: 'Your shipment has been delivered! ✅', body: `Hi <strong style="color:#111827;">${shipment.receiver?.name || 'there'}</strong>, your shipment has been successfully delivered. Thank you for using GLOBE-TRANSIT.` },
   };
 
   const msg = statusMessages[shipment.status] || statusMessages['Pending'];
 
   try {
     const result = await resend.emails.send({
-      from: `GLOBAL TRANSIT Logistics <${fromEmail}>`,
+      from: `GLOBE-TRANSIT Logistics <${fromEmail}>`,
       to: recipientEmail,
-      subject: `${msg.subject} — GLOBAL TRANSIT`,
+      subject: `${msg.subject} — GLOBE-TRANSIT`,
       html: `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/></head>
@@ -108,7 +108,7 @@ async function sendTrackingEmail(shipment, trackingUrl) {
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
                 <td>
-                  <div style="font-size:22px;font-weight:900;color:#ffffff;letter-spacing:-0.04em;line-height:1;">GLOBAL<span style="color:#c81e2c;"> TRANSIT</span></div>
+                  <div style="font-size:22px;font-weight:900;color:#ffffff;letter-spacing:-0.04em;line-height:1;">GLOBE<span style="color:#c81e2c;">-TRANSIT</span></div>
                   <div style="height:2px;background:#c81e2c;width:80px;margin-top:5px;border-radius:1px;"></div>
                   <div style="font-size:9px;font-weight:700;letter-spacing:0.18em;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:4px;">Global Logistics</div>
                 </td>
@@ -183,8 +183,8 @@ async function sendTrackingEmail(shipment, trackingUrl) {
           <td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:20px 36px;">
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
-                <td><div style="font-size:13px;font-weight:900;color:#111827;letter-spacing:-0.03em;">GLOBAL<span style="color:#c81e2c;"> TRANSIT</span></div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Reliable. Clear. Fast.</div></td>
-                <td align="right"><div style="font-size:11px;color:#9ca3af;">© 2026 GLOBAL TRANSIT Logistics</div></td>
+                <td><div style="font-size:13px;font-weight:900;color:#111827;letter-spacing:-0.03em;">GLOBE<span style="color:#c81e2c;">-TRANSIT</span></div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Reliable. Clear. Fast.</div></td>
+                <td align="right"><div style="font-size:11px;color:#9ca3af;">© 2026 GLOBE-TRANSIT Logistics</div></td>
               </tr>
             </table>
           </td>
@@ -213,9 +213,9 @@ async function sendStatusUpdateEmail(shipment, trackingUrl) {
   const statusColor = {'Pending':'#d97706','In Transit':'#c81e2c','Out for Delivery':'#0891b2','Delivered':'#16a34a'}[shipment.status] || '#c81e2c';
   try {
     const result = await resend.emails.send({
-      from: `GLOBAL TRANSIT Logistics <${fromEmail}>`,
+      from: `GLOBE-TRANSIT Logistics <${fromEmail}>`,
       to: recipientEmail,
-      subject: `Shipment Update: ${shipment.id} is now ${shipment.status} — GLOBAL TRANSIT`,
+      subject: `Shipment Update: ${shipment.id} is now ${shipment.status} — GLOBE-TRANSIT`,
       html: `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/></head>
@@ -228,7 +228,7 @@ async function sendStatusUpdateEmail(shipment, trackingUrl) {
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
                 <td>
-                  <div style="font-size:22px;font-weight:900;color:#ffffff;letter-spacing:-0.04em;line-height:1;">GLOBAL<span style="color:#c81e2c;"> TRANSIT</span></div>
+                  <div style="font-size:22px;font-weight:900;color:#ffffff;letter-spacing:-0.04em;line-height:1;">GLOBE<span style="color:#c81e2c;">-TRANSIT</span></div>
                   <div style="height:2px;background:#c81e2c;width:80px;margin-top:5px;border-radius:1px;"></div>
                   <div style="font-size:9px;font-weight:700;letter-spacing:0.18em;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:4px;">Global Logistics</div>
                 </td>
@@ -282,8 +282,8 @@ async function sendStatusUpdateEmail(shipment, trackingUrl) {
           <td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:20px 36px;">
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
-                <td><div style="font-size:13px;font-weight:900;color:#111827;letter-spacing:-0.03em;">GLOBAL<span style="color:#c81e2c;"> TRANSIT</span></div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Reliable. Clear. Fast.</div></td>
-                <td align="right"><div style="font-size:11px;color:#9ca3af;">© 2026 GLOBAL TRANSIT Logistics</div></td>
+                <td><div style="font-size:13px;font-weight:900;color:#111827;letter-spacing:-0.03em;">GLOBE<span style="color:#c81e2c;">-TRANSIT</span></div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Reliable. Clear. Fast.</div></td>
+                <td align="right"><div style="font-size:11px;color:#9ca3af;">© 2026 GLOBE-TRANSIT Logistics</div></td>
               </tr>
             </table>
           </td>
@@ -308,7 +308,7 @@ async function sendStatusUpdateEmail(shipment, trackingUrl) {
 //  ROUTES
 // ══════════════════
 
-app.get('/', (req, res) => res.json({ status: 'GLOBAL TRANSIT API running 🚚', version: '1.0.0' }));
+app.get('/', (req, res) => res.json({ status: 'GLOBE-TRANSIT API running 🚚', version: '1.0.0' }));
 
 // LOGIN
 app.post('/api/auth/login', async (req, res) => {
@@ -423,7 +423,7 @@ function genId() {
 }
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`🚚 GLOBAL TRANSIT API on port ${PORT}`));
+app.listen(PORT, () => console.log(`🚚 GLOBE-TRANSIT API on port ${PORT}`));
 
 // ══════════════════
 //  CHAT / SUPPORT
