@@ -9,7 +9,20 @@ require('dotenv').config();
 const app = express();
 
 // ── MIDDLEWARE ──
-app.use(cors({ origin: process.env.FRONTEND_URL || '*' }));
+const configuredOrigin = process.env.FRONTEND_URL || '';
+const allowedOrigins = [
+  configuredOrigin,
+  configuredOrigin.replace('https://', 'https://www.'),
+  configuredOrigin.replace('https://www.', 'https://'),
+  'http://localhost:3000',
+  'http://127.0.0.1:5500'
+].filter(Boolean);
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || !configuredOrigin || allowedOrigins.includes(origin)) return callback(null, true);
+    callback(null, false);
+  }
+}));
 app.use(express.json({ limit: '10mb' }));
 
 // ── RESEND ──
