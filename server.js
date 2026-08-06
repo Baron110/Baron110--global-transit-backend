@@ -372,6 +372,15 @@ app.get('/api/shipments', authRequired, async (req, res) => {
   } catch { res.status(500).json({ error: 'Server error' }); }
 });
 
+// ADMIN: GET a single shipment by tracking id — no phone required, admin is already authenticated
+app.get('/api/shipments/:id', authRequired, async (req, res) => {
+  try {
+    const shipment = await Shipment.findOne({ id: req.params.id.trim().toUpperCase() }).lean();
+    if (!shipment) return res.status(404).json({ error: 'Shipment not found' });
+    res.json(shipment);
+  } catch { res.status(500).json({ error: 'Server error' }); }
+});
+
 // PROTECTED: CREATE shipment + send email
 app.post('/api/shipments', authRequired, async (req, res) => {
   try {
